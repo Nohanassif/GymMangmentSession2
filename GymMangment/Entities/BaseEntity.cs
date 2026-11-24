@@ -7,7 +7,7 @@
         public DateTime? UpdatedAt { get; set; }
 
         // Owned Type for structured Address (BuildingNumber, Street, City)
-        [Owned]
+     
         public class Address
         {
             public int BuildingNumber { get; set; }

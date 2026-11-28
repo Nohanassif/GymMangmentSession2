@@ -1,3 +1,8 @@
+using GymMangment.Contexts;
+using GymMangment.Repositories.Classes;
+using GymMangment.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
 namespace GymMangment
 {
     public class Program
@@ -8,6 +13,13 @@ namespace GymMangment
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            // Register DbContext with connection string from appsettings.json (Scoped by default)
+            builder.Services.AddDbContext<GymDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            // Register Repository with Scoped lifetime (one instance per HTTP request)
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
 
             var app = builder.Build();
 

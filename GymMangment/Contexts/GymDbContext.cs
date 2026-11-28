@@ -6,15 +6,13 @@ namespace GymMangment.Contexts
 {
     public class GymDbContext : DbContext
     {
-
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         {
-            optionsBuilder.UseSqlServer("Server=.;Database=GymDb;Trusted_Connection=True;TrustServerCertificate=True");
         }
-       
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Automatically apply all IEntityTypeConfiguration classes in this assembly
+            // Automatically apply all IEntityTypeConfiguration classes in the assembly
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
             base.OnModelCreating(modelBuilder);

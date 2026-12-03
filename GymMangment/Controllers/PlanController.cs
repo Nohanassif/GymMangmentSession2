@@ -1,32 +1,30 @@
 ﻿using GymMangment.Entities;
 using GymMangment.Models.PlanViewModels;
 using GymMangment.Repositories.Interfaces;
+using GymMangment.Services.Interfaces;
 using GymMangment.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace GymMangment.Controllers
 {
     public class PlanController : Controller
     {
-        private readonly IPlanRepository _planRepository;
+        private readonly IPlanService _planService;
 
-        public PlanController(IPlanRepository planRepository)
+        public PlanController(IPlanService planService)
         {
-            _planRepository = planRepository;
+            _planService = planService;
         }
-
         public IActionResult IndexTest()
         {
             return View();
-        }
-
-        // GET: /Plan or /Plan/Index
+        }// GET: /Plan or /Plan/Index
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
-            var plans = await _planRepository.GetPlansAsync(ct);
-            return View(plans);
+            var viewModels = await _planService.GetAllPlansAsync(ct);
+            return View(viewModels);
         }
-
         // GET: /Plan/Edit/3
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
@@ -34,24 +32,20 @@ namespace GymMangment.Controllers
             if (id <= 0)
                 return NotFound();
 
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan is null || !plan.IsActive)
+            var result = await _planService.GetPlanForEditAsync(id, ct);
+
+            if (result.NotFound)
+                return NotFound();
+
+            if (result.ErrorMessage is not null)
             {
-                TempData["ErrorMessage"] = "This plan can not be edited";
+                TempData["ErrorMessage"] = result.ErrorMessage;
                 return RedirectToAction(nameof(Index));
             }
 
-            // Map entity to ViewModel for the edit form
-            var viewModel = new UpdatePlanViewModel
-            {
-                PlanName = plan.Name,
-                Description = plan.Description,
-                DurationDays = plan.DurationDays,
-                Price = plan.Price
-            };
-
-            return View(viewModel);
+            return View(result.Model);
         }
+
 
         // POST: /Plan/Edit/3
         [HttpPost]
@@ -62,39 +56,28 @@ namespace GymMangment.Controllers
                 return NotFound();
 
             if (!ModelState.IsValid)
-            {
-                // Keep the view with validation messages and entered values
                 return View(model);
-            }
 
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-            if (plan is null)
+            var result = await _planService.UpdatePlanAsync(id, model, ct);
+
+            if (result.NotFound)
                 return NotFound();
-            if (!plan.IsActive)
-            {
-                TempData["ErrorMessage"] = "This plan can not be edited";
-                return RedirectToAction(nameof(Index));
-            }
-            // Copy only allowed editable fields (prevents overposting)
-            plan.Description = model.Description;
-            plan.DurationDays = model.DurationDays;
-            plan.Price = model.Price;
-            plan.UpdatedAt = DateTime.Now;
 
-            var result = await _planRepository.SaveChangesAsync(ct) > 0;
-            if (result)
+            if (!result.Success)
             {
-                // TempData survives the redirect to Index
-                TempData["SuccessMessage"] = "Plan updated successfully";
+                if (result.ErrorMessage == "This plan can not be edited" ||
+                    result.ErrorMessage == "This plan can not be edited because it has active memberships.")
+                {
+                    TempData["ErrorMessage"] = result.ErrorMessage;
+                    return RedirectToAction(nameof(Index));
+                }
 
-                // Post - Redirect - Get (PRG)
-                return RedirectToAction(nameof(Index));
-            }
-            else
-            {
-                TempData["ErrorMessage"] = "Failed to update plan";
+                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Failed to update plan");
                 return View(model);
             }
+
+            TempData["SuccessMessage"] = "Plan updated successfully";
+            return RedirectToAction(nameof(Index));
         }
     }
 }

@@ -1,6 +1,8 @@
 using GymMangment.Contexts;
 using GymMangment.Repositories.Classes;
 using GymMangment.Repositories.Interfaces;
+using GymMangment.Services.Classes;
+using GymMangment.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMangment
@@ -21,6 +23,9 @@ namespace GymMangment
             // Register Repository with Scoped lifetime (one instance per HTTP request)
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
 
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+
+            builder.Services.AddScoped<IPlanService, PlanService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -43,6 +48,7 @@ namespace GymMangment
                 .WithStaticAssets();
 
             app.Run();
+
         }
     }
 }

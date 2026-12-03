@@ -1,23 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
 
 namespace GymMangment.ViewModels
 {
     public class PlanViewModel
     {
-        // Displayed for reference only (not editable)
-        public string PlanName { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Description is required.")]
-        [StringLength(500, MinimumLength = 5, ErrorMessage = "Description must be between 5 and 500 characters.")]
-        public string Description { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Duration is required.")]
-        [Range(1, 365, ErrorMessage = "Duration must be between 1 and 365 days.")]
-        [Display(Name = "Duration (Days)")]
-        public int DurationDays { get; set; }
-
-        [Required(ErrorMessage = "Price is required.")]
-        [Range(1, 100000, ErrorMessage = "Price must be greater than 0.")]
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
         public decimal Price { get; set; }
+        public int DurationDays { get; set; }
+        public bool IsActive { get; set; }
     }
 }

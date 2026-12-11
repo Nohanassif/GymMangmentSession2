@@ -1,0 +1,9 @@
+﻿using GymMangment.ViewModels.MembershipViewModels;
+
+namespace GymMangment.Services.Interfaces
+{
+    public interface IMembershipService
+    {
+        Task<IEnumerable<MembershipViewModel>> GetAllMembershipsAsync(CancellationToken ct = default);
+    }
+}

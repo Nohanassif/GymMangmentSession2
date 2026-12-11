@@ -26,6 +26,13 @@ namespace GymMangment
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
 
             builder.Services.AddScoped<IPlanService, PlanService>();
+
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
+
+            builder.Services.AddScoped<IMemberService, MemberService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

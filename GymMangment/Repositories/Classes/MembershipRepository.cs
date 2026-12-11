@@ -22,5 +22,15 @@ namespace GymMangment.Repositories.Classes
                 .AsNoTracking()
                 .AnyAsync(predicate, ct);
         }
+
+        public async Task<IEnumerable<Membership>> GetAllWithMemberAndPlanAsync(CancellationToken ct = default)
+        {
+            return await _dbContext.Memberships
+                .AsNoTracking()
+                .Include(m => m.Member)
+                .Include(m => m.Plan)
+                .ToListAsync(ct);
+        }
+
     }
 }

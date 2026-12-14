@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace GymMangment.ViewModels
+namespace GymMangment.ViewModels.Members
 {
     public class MemberToUpdateViewModel
     {

@@ -1,4 +1,4 @@
-﻿namespace GymMangment.ViewModels
+﻿namespace GymMangment.ViewModels.Members
 {
     public class MemberToDeleteViewModel
     {

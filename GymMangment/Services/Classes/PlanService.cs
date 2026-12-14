@@ -1,7 +1,6 @@
-﻿using GymMangment.Models.PlanViewModels;
-using GymMangment.Repositories.Interfaces;
+﻿using GymMangment.Repositories.Interfaces;
 using GymMangment.Services.Interfaces;
-using GymMangment.ViewModels;
+using GymMangment.ViewModels.Plans;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMangment.Services.Classes

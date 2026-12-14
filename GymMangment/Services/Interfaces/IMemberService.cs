@@ -1,4 +1,4 @@
-﻿using GymMangment.ViewModels;
+﻿using GymMangment.ViewModels.Members;
 
 namespace GymMangment.Services.Interfaces
 {

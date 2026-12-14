@@ -1,14 +1,10 @@
-﻿using GymMangment.Entities.Enums;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using GymMangment.Entities.Enums;
 
-namespace GymMangment.ViewModels
+namespace GymMangment.ViewModels.Trainers
 {
-    public class CreateMemberViewModel
+    public class TrainerToUpdateViewModel
     {
-
-        [Required(ErrorMessage = "Full name is required.")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 100 characters.")]
-        [Display(Name = "Full name")]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Email is required.")]
@@ -21,14 +17,10 @@ namespace GymMangment.ViewModels
         [Display(Name = "Phone")]
         public string Phone { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Date of birth is required.")]
-        [DataType(DataType.Date)]
-        [Display(Name = "Date of birth")]
-        public DateOnly DateOfBirth { get; set; }
-
-        [Required(ErrorMessage = "Please select a gender.")]
-        [Display(Name = "Gender")]
-        public Gender Gender { get; set; }
+        [Required(ErrorMessage = "Please choose a specialty.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please choose a specialty.")]
+        [Display(Name = "Specialties")]
+        public Specialties Specialties { get; set; }
 
         [Required(ErrorMessage = "Building number is required.")]
         [Range(1, 9000, ErrorMessage = "Building number must be between 1 and 9000.")]
@@ -44,6 +36,6 @@ namespace GymMangment.ViewModels
         [RegularExpression(@"^[a-zA-Z0-9\s]+$", ErrorMessage = "City can contain letters, numbers and spaces only.")]
         [Display(Name = "City")]
         public string City { get; set; } = string.Empty;
-
     }
 }
+

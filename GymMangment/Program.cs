@@ -1,4 +1,5 @@
 using GymMangment.Contexts;
+using GymMangment.Extensions;
 using GymMangment.Repositories.Classes;
 using GymMangment.Repositories.Interfaces;
 using GymMangment.Services.Classes;
@@ -33,7 +34,17 @@ namespace GymMangment
 
             builder.Services.AddScoped<IMemberService, MemberService>();
 
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+
+
             var app = builder.Build();
+
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -43,16 +54,21 @@ namespace GymMangment
                 app.UseHsts();
             }
 
+            
+
             app.UseHttpsRedirection();
             app.UseRouting();
 
             app.UseAuthorization();
 
             app.MapStaticAssets();
+
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
+
+            app.MigrateAndSeedAsync().GetAwaiter().GetResult();
 
             app.Run();
 

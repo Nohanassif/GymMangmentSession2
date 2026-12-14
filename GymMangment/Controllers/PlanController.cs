@@ -1,8 +1,8 @@
 ﻿using GymMangment.Entities;
-using GymMangment.Models.PlanViewModels;
 using GymMangment.Repositories.Interfaces;
 using GymMangment.Services.Interfaces;
 using GymMangment.ViewModels;
+using GymMangment.ViewModels.Plans;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

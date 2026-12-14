@@ -1,5 +1,5 @@
 ﻿using GymMangment.Services.Interfaces;
-using GymMangment.ViewModels;
+using GymMangment.ViewModels.Members;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymMangment.Controllers

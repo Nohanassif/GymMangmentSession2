@@ -1,10 +1,11 @@
-﻿@model GymMangment.ViewModels.CreateMemberViewModel
-@using GymMangment.Entities.Enums
+﻿@model GymMangment.ViewModels.Members.CreateMemberViewModel
 
 @{
+    // Set page title for creating a new member
     ViewData["Title"] = "Add member";
 }
 
+<!-- Page header -->
 <div class="page-head">
     <div>
         <h1 class="page-title">Add member</h1>
@@ -12,69 +13,93 @@
     </div>
 </div>
 
-<form asp-action="Create" method="post" class="card-r form-card">
-    @Html.AntiForgeryToken()
+<!-- Multipart form required to upload member profile photo files -->
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="card-r form-card">
     <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+
+    <!-- Personal info and profile photo section -->
     <div class="form-section">
         <h2 class="form-section-title">Personal info</h2>
-        <p class="form-section-hint">Email and phone must be unique.</p>
+
+        <div class="form-section">
+            <h2 class="form-section-title">Profile photo</h2>
+            <p class="form-section-hint">JPG or PNG, up to 5 MB.</p>
+            <label class="photo-drop" for="PhotoFile">
+                <span class="avatar" id="photo-preview"><i class="bi bi-camera"></i></span>
+                <span>
+                    <strong>Choose a photo</strong>
+                    <small>to browse your files</small>
+                </span>
+            </label>
+            <input asp-for="PhotoFile" id="PhotoFile" type="file" accept=".jpg,.jpeg,.png" data-photo-input="#photo-preview" />
+            <span asp-validation-for="PhotoFile" class="field-error"></span>
+        </div>
+
+        <p class="form-hint">Email and phone must be unique.</p>
+
         <div class="form-grid">
-            <div class="field full">
-                <label asp-for="Name">Full name</label>
+            <div class="field">
+                <label asp-for="Name" class="form-label">Full name</label>
                 <input asp-for="Name" class="input-r" placeholder="e.g. Ahmed Hassan" />
                 <span asp-validation-for="Name" class="field-error"></span>
             </div>
+
             <div class="field">
-                <label asp-for="Email"></label>
+                <label asp-for="Email" class="form-label"></label>
                 <input asp-for="Email" class="input-r" placeholder="name@example.com" />
                 <span asp-validation-for="Email" class="field-error"></span>
             </div>
+
             <div class="field">
-                <label asp-for="Phone"></label>
+                <label asp-for="Phone" class="form-label"></label>
                 <input asp-for="Phone" class="input-r" placeholder="01xxxxxxxxx" />
                 <span asp-validation-for="Phone" class="field-error"></span>
             </div>
+
             <div class="field">
-                <label asp-for="DateOfBirth"></label>
+                <label asp-for="DateOfBirth" class="form-label"></label>
                 <input asp-for="DateOfBirth" type="date" class="input-r" />
                 <span asp-validation-for="DateOfBirth" class="field-error"></span>
             </div>
+
             <div class="field">
-                <label>Gender</label>
-                <div class="segmented">
-                    <label><input type="radio" asp-for="Gender" value="@Gender.Male" /><span><i class="bi bi-gender-male"></i> Male</span></label>
-                    <label><input type="radio" asp-for="Gender" value="@Gender.Female" /><span><i class="bi bi-gender-female"></i> Female</span></label>
-                </div>
+                <label asp-for="Gender" class="form-label"></label>
+                <select asp-for="Gender" asp-items="Html.GetEnumSelectList<GymMangment.Entities.Enums.Gender>()" class="input-r">
+                    <option value="">-- Select gender --</option>
+                </select>
                 <span asp-validation-for="Gender" class="field-error"></span>
             </div>
         </div>
     </div>
 
+    <!-- Address section -->
     <div class="form-section">
         <h2 class="form-section-title">Address</h2>
-        <p class="form-section-hint">Letters, numbers and spaces only.</p>
-        <div class="form-grid three">
+        <div class="form-grid">
             <div class="field">
-                <label asp-for="BuildingNumber"></label>
-                <input asp-for="BuildingNumber" class="input-r" min="1" max="9000" />
+                <label asp-for="BuildingNumber" class="form-label"></label>
+                <input asp-for="BuildingNumber" class="input-r" />
                 <span asp-validation-for="BuildingNumber" class="field-error"></span>
             </div>
+
             <div class="field">
-                <label asp-for="Street"></label>
+                <label asp-for="Street" class="form-label"></label>
                 <input asp-for="Street" class="input-r" />
                 <span asp-validation-for="Street" class="field-error"></span>
             </div>
+
             <div class="field">
-                <label asp-for="City"></label>
+                <label asp-for="City" class="form-label"></label>
                 <input asp-for="City" class="input-r" />
                 <span asp-validation-for="City" class="field-error"></span>
             </div>
         </div>
     </div>
 
+    <!-- Form actions -->
     <div class="form-actions">
-        <a class="btn-r btn-ghost-r" asp-action="Index">Cancel</a>
-        <button type="submit" class="btn-r btn-primary-r"><i class="bi bi-check2"></i> Save member</button>
+        <button type="submit" class="btn-r primary"><i class="bi bi-check2"></i> Save member</button>
+        <a asp-action="Index" class="btn-r outline">Cancel</a>
     </div>
 </form>
 

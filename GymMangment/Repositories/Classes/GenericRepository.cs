@@ -2,46 +2,80 @@
 using GymMangment.Entities;
 using GymMangment.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace GymMangment.Repositories.Classes
 {
     public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : BaseEntity
     {
-        private readonly GymDbContext _dbContext;
+
+        protected readonly GymDbContext _dbContext;
+        protected readonly DbSet<TEntity> _set;
 
         public GenericRepository(GymDbContext dbContext)
         {
             _dbContext = dbContext;
+            _set = _dbContext.Set<TEntity>();
         }
 
         public async Task<IEnumerable<TEntity>> GetAllAsync(CancellationToken ct = default)
         {
-            return await _dbContext.Set<TEntity>().ToListAsync(ct);
+            return await _set.AsNoTracking().ToListAsync(ct);
         }
 
         public async Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return await _dbContext.Set<TEntity>().FindAsync(new object[] { id }, ct);
+            return await _set.FindAsync([id], ct);
         }
 
-        public async Task AddAsync(TEntity entity, CancellationToken ct = default)
+        public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = true, CancellationToken ct = default)
         {
-            await _dbContext.Set<TEntity>().AddAsync(entity, ct);
+            IQueryable<TEntity> query = tracking ? _set : _set.AsNoTracking();
+            return await query.FirstOrDefaultAsync(predicate, ct);
         }
 
-        public void Update(TEntity entity)
+        public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
         {
-            _dbContext.Set<TEntity>().Update(entity);
+            return await _set.AnyAsync(predicate, ct);
         }
 
-        public void Delete(TEntity entity)
+        public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
         {
-            _dbContext.Set<TEntity>().Remove(entity);
+            await _set.AddAsync(entity, ct);
+            return await SaveAsync(ct);
         }
 
-        public async Task<int> SaveChangesAsync(CancellationToken ct = default)
+        public async Task<int> UpdateAsync(CancellationToken ct = default)
         {
-            return await _dbContext.SaveChangesAsync(ct);
+            return await SaveAsync(ct);
         }
+
+        public async Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default)
+        {
+            _set.Remove(entity);
+            return await SaveAsync(ct);
+        }
+
+        private async Task<int> SaveAsync(CancellationToken ct)
+        {
+            try
+            {
+                return await _dbContext.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex)
+            {
+                Console.WriteLine($"{ex}");
+                return 0;
+            }
+        }
+        // Count entities matching an optional filter predicate asynchronously
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken ct = default)
+        {
+            return predicate is null
+                ? await _set.CountAsync(ct)
+                : await _set.CountAsync(predicate, ct);
+        }
+
+
     }
 }

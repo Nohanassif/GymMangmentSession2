@@ -1,7 +1,8 @@
 ﻿using GymMangment.Entities;
+using GymMangment.Repositories.Classes;
 using GymMangment.Repositories.Interfaces;
 using GymMangment.Services.Interfaces;
-using GymMangment.ViewModels;
+using GymMangment.ViewModels.Members;
 using Microsoft.EntityFrameworkCore;
 using static GymMangment.Entities.BaseEntity;
 
@@ -11,11 +12,15 @@ namespace GymMangment.Services.Classes
     {
         private readonly IGenericRepository<Member> _memberRepository;
 
-        public MemberService(IGenericRepository<Member> memberRepository)
+        private readonly IAttachmentService _attachmentService;
+
+        public MemberService(
+    IGenericRepository<Member> memberRepository,
+    IAttachmentService attachmentService)
         {
             _memberRepository = memberRepository;
+            _attachmentService = attachmentService;
         }
-
         public async Task<MemberToUpdateViewModel?> GetMemberForEditAsync(int id, CancellationToken ct = default)
         {
             var member = await _memberRepository.GetByIdAsync(id, ct);
@@ -48,18 +53,9 @@ namespace GymMangment.Services.Classes
             member.Address.BuildingNumber = model.BuildingNumber;
             member.Address.Street = model.Street;
             member.Address.City = model.City;
+            var result = await _memberRepository.DeleteAsync(member, ct);
+            return result > 0;
 
-            _memberRepository.Update(member);
-
-            try
-            {
-                await _memberRepository.SaveChangesAsync(ct);
-                return true;
-            }
-            catch (DbUpdateException)
-            {
-                return false;
-            }
         }
 
         public async Task<MemberToDeleteViewModel?> GetMemberForDeleteAsync(int id, CancellationToken ct = default)
@@ -88,18 +84,9 @@ namespace GymMangment.Services.Classes
             var member = await _memberRepository.GetByIdAsync(id, ct);
             if (member is null)
                 return false;
+            var result = await _memberRepository.DeleteAsync(member, ct);
+            return result > 0;
 
-            _memberRepository.Delete(member);
-
-            try
-            {
-                await _memberRepository.SaveChangesAsync(ct);
-                return true;
-            }
-            catch (DbUpdateException)
-            {
-                return false;
-            }
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
@@ -125,6 +112,12 @@ namespace GymMangment.Services.Classes
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
         {
+            // Upload member photo and get the generated file name
+            var photoName = await _attachmentService.UploadAsync("members", model.PhotoFile, ct);
+
+            if (string.IsNullOrWhiteSpace(photoName))
+                return false;
+
             var member = new Member
             {
                 Name = model.Name.Trim(),
@@ -136,21 +129,14 @@ namespace GymMangment.Services.Classes
                 {
                     BuildingNumber = model.BuildingNumber,
                     Street = model.Street.Trim(),
-                    City = model.City.Trim()
-                }
+                    City = model.City.Trim(),
+                   
+                },
+                Photo = photoName
             };
+            var result = await _memberRepository.AddAsync(member, ct);
+            return result > 0;
 
-            await _memberRepository.AddAsync(member, ct);
-
-            try
-            {
-                await _memberRepository.SaveChangesAsync(ct);
-                return true;
-            }
-            catch (DbUpdateException)
-            {
-                return false;
-            }
         }
 
         public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default)
@@ -182,6 +168,7 @@ namespace GymMangment.Services.Classes
                 MembershipEndDate = null
             };
         }
+
 
     }
 }
